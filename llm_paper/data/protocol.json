@@ -1,0 +1,23 @@
+{
+  "endpoint": "out-of-day ALFA-pretrained encoder + MLP, 3-seed probability average >=0.5",
+  "conditions": [
+    "UB",
+    "UA",
+    "UX",
+    "GB",
+    "GA",
+    "GX",
+    "GR"
+  ],
+  "design": "U=unaided text, G=reference note, B=blind, A=authentic, X=reversed, R=exact authentic repeat under G",
+  "primary": "GA vs frozen monitor: recovered and spoiled binary calls with forced labels. GA vs GX: change in fault-call fraction when shown fault vs nominal, compared with GA vs GR repeat discordance.",
+  "secondary": "Forced N/E/S macro recall, abstention, equal coverage confidence curve, exact signed cell fidelity, per-day sensitivity, evidence-only and stacked day-held-out logistic controls, latency, tokens and credits. Compare guide within each advice setting. No causal hardware attribution.",
+  "sample": "36 active at ceil(first flag)+5, 36 matched prefixes 20 ticks before ceil(first flag), ten healthy midpoints. All retained.",
+  "invalid": "Nonparseable label is a failed answer, excluded only from paired valid denominators with count reported. Do not re-request successful but malformed answers.",
+  "sha256": {
+    "tasks.json": "bb12ca5898454b497b706d723c6a0104ed632314197199989df4ef0e105d3d03",
+    "packets.json": "291a0025ff9823b6d36284792af578858148461aff4bcd8d06e95ec8ca590f65",
+    "cases.csv": "d301b1ecfbdcd5ed186f7b6e127f4ac9622d918a9146f5d34669ab8262556eca",
+    "design.py": "b3c000d1173941c4c0657119d09c5bea8c2c6277b1d7774f92cc00879346ab16"
+  }
+}

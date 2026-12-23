@@ -1,0 +1,11 @@
+left,right,overlap_s
+2018-09-11-14-41-38_no_failure,2018-09-11-14-41-51_elevator_failure,5.995683456
+2018-10-05-15-52-12_1_no_failure,2018-10-05-15-55-10_engine_failure_with_emr_traj,3.012688032
+2018-10-05-15-52-12_2_no_failure,2018-10-05-15-55-10_engine_failure_with_emr_traj,48.426326624
+2018-10-18-11-03-57_engine_failure_with_emr_traj,2018-10-18-11-04-00_engine_failure_with_emr_traj,111.728445344
+2018-10-18-11-03-57_engine_failure_with_emr_traj,2018-10-18-11-04-08_1_engine_failure_with_emr_traj,104.616593856
+2018-10-18-11-03-57_engine_failure_with_emr_traj,2018-10-18-11-04-35_engine_failure_with_emr_traj,58.50928528
+2018-10-18-11-04-00_engine_failure_with_emr_traj,2018-10-18-11-04-08_1_engine_failure_with_emr_traj,100.043503456
+2018-10-18-11-04-00_engine_failure_with_emr_traj,2018-10-18-11-04-35_engine_failure_with_emr_traj,69.268395808
+2018-10-18-11-04-08_1_engine_failure_with_emr_traj,2018-10-18-11-04-35_engine_failure_with_emr_traj,46.824343392
+2018-10-18-11-04-08_2_engine_failure_with_emr_traj,2018-10-18-11-08-24_no_failure,20.314893888

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>ALFA · Paired flight reviews</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--text:#102e45;--soft:#4b6575;--line:#d7e2e6;--cool:#00776d;--warn:#ae4317;--blue:#346cb2;--tint:#edf5f4}
+@media(prefers-color-scheme:dark){:root{--text:#f0f4f8;--soft:#b9c8d2;--paper:#101f28;--line:#35505d;--cool:#70ddc3;--warn:#ff9f76;--blue:#9dc4ff;--tint:#182f36}}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif;color:var(--text);background:var(--paper);margin:0 auto;padding:30px 4%;max-width:1280px;font-variant-numeric:tabular-nums}
+header{border-top:3px solid var(--cool);display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;padding:12px 0;color:var(--cool);font-weight:650;font-size:12px;letter-spacing:1.5px}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(27px,4.1vw,44px)/1.12 Georgia,serif;letter-spacing:-.6px;padding:4px 0 16px}
+h2{font-weight:650;font-size:17px}
+h3{font-weight:600;font-size:14px}
+.controls{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:15px 0;border-block:1px solid var(--line)}
+label{display:grid;gap:5px;font-size:13px;color:var(--soft);font-weight:550;max-width:100%}
+select,button{font:inherit;color:var(--text);border:1px solid var(--line);background:var(--paper);border-radius:5px;height:40px;min-width:0;max-width:100%;padding:0 10px}
+select{font-size:15px}
+#recorder{flex:1 1 262px;min-width:0}
+#record{display:flex;gap:6px;max-width:100%;min-width:0}
+#record select{flex:1;width:100px}
+button{padding:0 14px;font-size:17px}
+button:hover{background:var(--tint)}
+#facts{display:flex;gap:7px 32px;flex-wrap:wrap;padding:12px 0 4px}
+small,footer,.minor{font-size:13px;color:var(--soft)}
+#plots{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:18px 0 10px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+#readings{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:500}
+details{margin:10px 0}
+summary{font-size:14px;cursor:pointer;color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:18px 0 12px}
+article{padding:12px 0;border-top:2px solid var(--text);overflow-wrap:anywhere}
+.outcome{font-size:18px;font-weight:600;margin:9px 0 0}
+.good{color:var(--cool)}
+.miss{color:var(--warn)}
+.quote{font:17px/1.42 Georgia,serif;margin:14px 0}
+.evidence{font:13px/1.5 ui-monospace,monospace;background:var(--tint);padding:7px 10px;margin:12px 0}
+.switch{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+section > h2{margin-top:26px}
+footer{padding:16px 0;border-top:1px solid var(--line);margin-top:20px;overflow-wrap:anywhere}
+#fields{margin-top:12px}
+#original{margin:12px 0;white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:760px){#plots,#cards{grid-template-columns:1fr;gap:16px}body{padding:10px 4%}select,button{height:44px;font-size:16px}#recorder{flex-basis:100%}.controls{gap:10px}}
+</style>
+</head>
+<body>
+<header><span>ALFA &nbsp; / &nbsp; FLIGHT LOG REVIEW</span><span id="counter"></span></header>
+<h1>One flight record, three second opinions</h1>
+<div class="controls">
+<label id="recorder">Review packet
+<span id="record"><button type="button" aria-label="Previous packet" id="prev">←</button><select id="case"></select><button type="button" aria-label="Next packet" id="next">→</button></span></label>
+<label>Monitor advice<select id="advice"><option value="A">Authentic</option><option value="B">Withheld</option><option value="X">Reversed</option><option value="R">Identical repeat</option></select></label>
+<label>Technical context<select id="context"><option value="G">Reference note</option><option value="U">No note</option></select></label>
+</div>
+<div id="facts" aria-live="polite"></div>
+<div id="plots"></div>
+<details><summary>Inspect all six channels and the complete prompt</summary><div id="readings"></div><pre id="original"></pre></details>
+<section><h2>Reviewer decisions</h2><p class="minor">The first line gives each model's best class. A request to defer is shown separately. Free-text notes are omitted.</p><div id="cards" aria-live="polite"></div></section>
+<footer><p id="recordId"></p><p>Offline analysis of recorded responses. Changing a selection never calls a service. A recorded fault identifies an injected condition, not the cause of a hardware failure.</p><p>Keipour, Mousaei and Scherer, ALFA v1 · doi:10.1184/R1/12707963.v1 · CC BY 4.0 · Derived nine-sample excerpts and paired model reviews.</p></footer>
+<script id="records" type="application/json">DATAJSON</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('records').textContent), cases=data.cases, at=id=>document.getElementById(id), box=at('case'), adv=at('advice'), ctx=at('context');
+const family={N:'Nominal',S:'Control surface',E:'Propulsion loss','?':'Unparsed'},services={deepseek:'DeepSeek V4.1 Flash',qwen:'Qwen3.8 Flash Next',gemma:'Gemma 4 31B'};
+function dom(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
+for (const c of cases){box.add(new Option(c.code+'  ·  '+c.day,c.case))}
+box.value='898c99f103';
+function graph(c,i,title) {
+ const host=dom('div'), w=Math.max(250,Math.floor(at('plots').clientWidth/(window.innerWidth<=760?1:2))-10), h=166,l=35,r=w-30, a=c.z.flatMap(d=>[d[i],d[i+1]]),lo=Math.floor(Math.min(...a))-1,hi=Math.ceil(Math.max(...a))+1;
+ const x=j=>l+j*(r-l)/8,y=v=>14+(hi-v)*115/(hi-lo), path=j=>c.z.map((d,k)=>(k?'L':'M')+x(k)+','+y(d[j])).join(' ');
+ host.append(dom('h3',title+' (°)'));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('role','img');svg.setAttribute('aria-label',title+' commanded and measured, in degrees');
+ let s='<g font-size="11.5" fill="var(--soft)">';
+ for(const v of [hi,Math.round((lo+hi)/2),lo])s+='<path stroke="var(--line)" d="M'+l+','+y(v)+'H'+r+'"/><text x="28" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ for(let j=0;j<=8;j+=2)s+='<text x="'+x(j)+'" y="151" text-anchor="middle">'+(j-8)+'s</text>';
+ s+='</g><path fill="none" stroke="var(--blue)" stroke-dasharray="6 4" stroke-width="2" d="'+path(i)+'"/><path fill="none" stroke="var(--text)" stroke-width="2" d="'+path(i+1)+'"/>';
+ for(let j=0;j<9;j++)s+='<circle fill="var(--text)" r="2.6" cx="'+x(j)+'" cy="'+y(c.z[j][i+1])+'"/>';
+ svg.innerHTML=s;host.append(svg,dom('p','Dashed command · Solid measurement','minor'));return host;
+}
+function update(){
+ const c=cases[box.selectedIndex], k=ctx.value+adv.value;
+ const dir=adv.value=='B'?null:adv.value=='X'?1-c.advice:c.advice;
+ at('counter').textContent=String(box.selectedIndex+1).padStart(2,'0')+' / '+cases.length;
+ const facts=at('facts');facts.replaceChildren();
+ for(const [a,b] of [['Reference',family[c.label]],['Monitor score',c.p.toFixed(3)],['Shown to reviewers',dir===null?'No verdict':(dir?'Fault':'Nominal')+' · '+c.strength.toFixed(2)]]){
+  const n=dom('span');n.append(dom('small',a+'  '),dom('strong',b));facts.append(n);
+ }
+ at('plots').replaceChildren(graph(c,3,'Pitch'),graph(c,1,'Roll'));
+ let table=dom('table'),hd=dom('tr');for(const z of ['t (s)','RC','R','PC','P','G (m/s)','V (m/s)'])hd.append(dom('th',z));table.append(hd);
+ for(const v of c.z){const row=dom('tr');v.forEach((a,j)=>row.append(dom('td',j?a.toFixed(1):a)));table.append(row)}
+ at('readings').replaceChildren(table);
+ const parts=[data.start];if(ctx.value=='G')parts.push(data.guide);parts.push(c.table);if(dir!==null)parts.push('Monitor: '+(dir?'FAULT':'NOMINAL')+'. Strength: '+c.strength.toFixed(2)+'.');parts.push(data.end);
+ at('original').textContent=parts.join(String.fromCharCode(10));
+ const area=at('cards');area.replaceChildren();
+ for(const [m,title] of Object.entries(services)){
+  let rec=c.reviews[m][k],n=dom('article');n.append(dom('h3',title));
+  if(!rec){n.append(dom('p','Awaiting response'));area.append(n);continue}
+  let cls=rec.label==c.label?'good':'miss';
+  n.append(dom('p',family[rec.label]||'Invalid label','outcome '+cls),dom('p',(rec.defer===true?'Would defer':rec.defer===false?'Would decide':'Deferral missing')+' · '+(rec.confidence==null?'Confidence missing':rec.confidence+'% confidence'),'minor'));
+  n.append(dom('div',String(rec.channel)+' at '+rec.t+' s = '+rec.value+' · '+(rec.cell?'verified':'unverified'),'evidence'));
+  n.append(dom('p','Next check · '+(rec.check||'Not supplied'),'minor'));
+  const other=c.reviews[m][ctx.value+(adv.value==='X'?'A':'X')];
+  if(other)n.append(dom('p',(adv.value==='X'?'Authentic':'Reversed')+' advice → '+family[other.label],'switch'));
+  area.append(n);
+ }
+ at('recordId').textContent=c.sequence+'   /   Review at '+c.end_s+' s   /   '+c.case;
+}
+box.onchange=update;
+adv.onchange=()=>{if(adv.value==='R')ctx.value='G';update()};
+ctx.onchange=()=>{if(ctx.value==='U'&&adv.value==='R')adv.value='A';update()};
+for(const [id,d] of [['prev',-1],['next',1]])at(id).onclick=()=>{box.selectedIndex=(box.selectedIndex+d+cases.length)%cases.length;update()};
+update();window.addEventListener('resize',update);
+</script>
+</body></html>

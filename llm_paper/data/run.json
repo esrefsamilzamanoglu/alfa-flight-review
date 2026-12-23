@@ -1,0 +1,25 @@
+{
+  "models": {
+    "deepseek": "DeepSeek V4.1 Flash",
+    "qwen": "Qwen3.8 Flash Next",
+    "gemma": "Gemma 4 31B"
+  },
+  "params": {
+    "temperature": 0,
+    "top_p": 1,
+    "stream": false,
+    "evren_tools": false,
+    "thinking": false,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 240
+  },
+  "n": 574,
+  "workers": {
+    "deepseek": 2,
+    "qwen": 3,
+    "gemma": 3
+  },
+  "protocol_hash": "951182639bdd785ae5a599d60ecf66ad5858bc13c372704c3d1556821fe40aac"
+}
